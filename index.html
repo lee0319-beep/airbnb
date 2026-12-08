@@ -114,7 +114,7 @@ function render(){
       '<button class="b alt" type="button" onclick="toggleSheet()">Close</button><div id="msg"></div></div>';
   }
 
-  if(!rows.length){h+='<div class="empty">'+(tab==="wait"?'Nothing is waiting for a platform payout.':'No paid-out bookings yet.')+(canEdit&&tab==="main"&&!D.b.length?' Tap “Add booking” to start.':'')+'</div>'}
+  if(!rows.length){h+='<div class="empty">'+(tab==="wait"?'Nothing is waiting for a platform payout.':'No paid-out bookings yet.')+(!D.b.length?' Tap “+ Add booking” to add your first one.':'')+'</div>'}
   else{
     if(tab==="own")h+='<div class="total"><div class="t"><span>Platform payout<small>Paid out + waiting'+(mon==="all"?'':' · selected month')+'</small></span><b>'+fm(sum(rows,"p"))+'</b></div><div class="t"><span>Cleaning fees<small>As charged by the platform</small></span><b>– '+fm(sum(rows,"c"))+'</b></div><div class="t m"><span>My commission</span><b>– '+fm(comm)+'</b></div><div class="t o"><span>Owner true earnings</span><b>'+fm(own)+'</b></div></div>';else h+='<div class="total">'+'<div class="t'+(tab==="wait"?'':' o')+'"><span>Platform payout to owner<small>'+(tab==="wait"?'Waiting for platforms':'Already paid out by platforms')+(mon==="all"?'':' · selected month')+'</small></span><b>'+fm(sum(rows,"p"))+'</b></div>'+(tab==="wait"&&showNet?'<div class="t o"><span>Owner will earn</span><b>'+fm(own)+'</b></div>':'')+'<div class="t m"><span>'+(tab==="wait"?'I will earn':'My earnings')+'<small>'+pct+'% of the amount after cleaning fee</small></span><b>'+fm(comm)+'</b></div></div>';
     if(tab!=="own")h+='<p class="owed">'+(tab==="wait"?'Expected amounts, not counted yet. They move to Paid out when you tap “Payout received”.':comm-paid>0.005?'Still to be paid to me: <b>'+fm(comm-paid)+'</b>':'<span style="color:var(--ok)">All my earnings have been paid ✓</span>')+'</p>';
@@ -190,20 +190,28 @@ function delBooking(btn,id){
   D.b=D.b.filter(function(b){return b.id!==id});save();
 }
 
-function showLogin(err,info){
+var busy=false;
+function showLogin(err,info,email){
   var i='style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:17px"';
-  $("app").innerHTML='<h1>Rental Earnings</h1><p class="sub">Log in to see your bookings</p><label>Email</label><input id="le" type="email" autocomplete="username" '+i+'><label>Password</label><input id="lp" type="password" autocomplete="current-password" '+i+' onkeydown="if(event.key===\'Enter\')doLogin()"><button class="b" type="button" onclick="doLogin()">Log in</button><button class="b alt" type="button" style="margin-top:10px" onclick="doSignup()">Create account</button>'+(err?'<p style="color:#b91c1c">'+esc(err)+'</p>':'')+(info?'<p style="color:var(--ok)">'+esc(info)+'</p>':'');
+  $("app").innerHTML='<h1>Rental Earnings</h1><p class="sub">Log in to see your bookings</p><label>Email</label><input id="le" type="email" autocomplete="username" value="'+esc(email||"")+'" '+i+'><label>Password</label><input id="lp" type="password" autocomplete="current-password" '+i+' onkeydown="if(event.key===\'Enter\')doLogin()"><p class="sub" style="margin:-6px 0 16px;font-size:13px">New here? Choose a password with at least 6 characters, then tap Create account.</p><button id="bl" class="b" type="button" onclick="doLogin()">Log in</button><button id="bs" class="b alt" type="button" style="margin-top:10px" onclick="doSignup()">Create account</button>'+(err?'<p style="color:#b91c1c">'+esc(err)+'</p>':'')+(info?'<p style="color:var(--ok);font-weight:600">'+esc(info)+'</p>':'');
 }
+function setBusy(x){busy=x;["bl","bs"].forEach(function(k){var e=$(k);if(e)e.disabled=x})}
 async function doLogin(){
-  var r=await sb.auth.signInWithPassword({email:v("le"),password:$("lp").value});
-  if(r.error){showLogin(r.error.message);return}
-  start(r.data.session);
+  if(busy)return;setBusy(true);
+  var em=v("le"),r=await sb.auth.signInWithPassword({email:em,password:$("lp").value});
+  if(r.error){showLogin(r.error.message,"",em);return}
+  setBusy(false);start(r.data.session);
 }
 async function doSignup(){
-  var p=$("lp").value;if(p.length<6){showLogin("Password must be at least 6 characters.");return}
-  var r=await sb.auth.signUp({email:v("le"),password:p});
-  if(r.error){showLogin(r.error.message);return}
-  if(r.data.session)start(r.data.session);else showLogin("","Account created. Check your email to confirm it, then log in.");
+  if(busy)return;
+  var em=v("le"),p=$("lp").value;
+  if(!em){showLogin("Please enter your email.","",em);return}
+  if(p.length<6){showLogin("Your password must be at least 6 characters.","",em);return}
+  setBusy(true);
+  var r=await sb.auth.signUp({email:em,password:p});
+  if(r.error){showLogin(r.error.message,"",em);return}
+  if(r.data.session)await sb.auth.signOut();
+  showLogin("","Account created successfully! Please log in with your email and password.",em);
 }
 async function signOut(){await sb.auth.signOut();D={rate:0.15,b:[]};canEdit=false;tab="main";mon="all";showLogin()}
 async function start(session){
