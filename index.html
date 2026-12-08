@@ -73,8 +73,10 @@ input,select{width:100%;font:inherit;font-size:17px;padding:12px;border:1px soli
 <script>
 var SB_URL="https://cwuqpyfbenghgxlpemci.supabase.co",SB_KEY="sb_publishable_hmmvvlKb2rtIx1Hpkj_KcQ__e_gxwzh";
 var sb=supabase.createClient(SB_URL,SB_KEY),LOCAL=false,D={rate:0.15,b:[]};
-var tryingLogin=false;
-sb.auth.onAuthStateChange(function(ev){if(tryingLogin&&ev==="SIGNED_IN")setTimeout(function(){location.reload()},150)});
+var tryingLogin=false,recovering=/type=recovery/.test(location.hash);
+sb.auth.onAuthStateChange(function(ev){
+  if(ev==="PASSWORD_RECOVERY"){recovering=true;setTimeout(showReset,0);return}
+  if(tryingLogin&&ev==="SIGNED_IN")setTimeout(function(){location.reload()},150)});
 var canEdit=false, art = null, tab = "main", mon = "all";
 var MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 var MF = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -200,7 +202,7 @@ var busy=false;
 function showLogin(err,info,email){
   busy=false;
   var i='style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:17px"';
-  $("app").innerHTML='<h1>Rental Earnings</h1><p class="sub">Log in to see your bookings</p><label>Email</label><input id="le" type="email" autocomplete="username" value="'+esc(email||"")+'" '+i+'><label>Password</label><input id="lp" type="password" autocomplete="current-password" '+i+' onkeydown="if(event.key===\'Enter\')doLogin()"><p class="sub" style="margin:-6px 0 16px;font-size:13px">New here? Choose a password with at least 6 characters, then tap Create account.</p><button id="bl" class="b" type="button" onclick="doLogin()">Log in</button><button id="bs" class="b alt" type="button" style="margin-top:10px" onclick="doSignup()">Create account</button>'+(err?'<p style="color:#b91c1c">'+esc(err)+'</p>':'')+(info?'<p style="color:var(--ok);font-weight:600">'+esc(info)+'</p>':'')+'<p class="sub" style="font-size:12px;margin-top:24px">version 6</p>';
+  $("app").innerHTML='<h1>Rental Earnings</h1><p class="sub">Log in to see your bookings</p><label>Email</label><input id="le" type="email" autocomplete="username" value="'+esc(email||"")+'" '+i+'><label>Password</label><input id="lp" type="password" autocomplete="current-password" '+i+' onkeydown="if(event.key===\'Enter\')doLogin()"><p class="sub" style="margin:-6px 0 16px;font-size:13px">New here? Choose a password with at least 6 characters, then tap Create account.</p><button id="bl" class="b" type="button" onclick="doLogin()">Log in</button><button id="bs" class="b alt" type="button" style="margin-top:10px" onclick="doSignup()">Create account</button><p style="margin:14px 0 0"><a href="#" onclick="forgot();return false" style="color:var(--muted)">Forgot password?</a></p>'+(err?'<p style="color:#b91c1c">'+esc(err)+'</p>':'')+(info?'<p style="color:var(--ok);font-weight:600">'+esc(info)+'</p>':'')+'<p class="sub" style="font-size:10px;margin-top:24px">version 7</p>';
 }
 function setBusy(x){busy=x;["bl","bs"].forEach(function(k){var e=$(k);if(e)e.disabled=x})}
 async function doLogin(){
@@ -222,6 +224,30 @@ async function doSignup(){
   if(r.data.session)await sb.auth.signOut();
   showLogin("","Account created successfully! Please log in with your email and password.",em);
 }
+async function forgot(){
+  if(busy)return;
+  var em=v("le");
+  if(!em){showLogin("Type your email above first, then tap Forgot password.","",em);return}
+  setBusy(true);
+  var r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+  if(r.error){showLogin(r.error.message,"",em);return}
+  showLogin("","If an account exists for that email, a reset link has been sent. Check your inbox and spam folder.",em);
+}
+function showReset(err){
+  var i='style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:17px"';
+  $("app").innerHTML='<h1>Rental Earnings</h1><p class="sub">Choose a new password</p><label>New password (at least 6 characters)</label><input id="np" type="password" autocomplete="new-password" '+i+'><label>Type it again</label><input id="np2" type="password" autocomplete="new-password" '+i+'><button id="bn" class="b" type="button" onclick="doReset()">Save new password</button>'+(err?'<p style="color:#b91c1c">'+esc(err)+'</p>':'');
+}
+async function doReset(){
+  var a=$("np").value,b=$("np2").value;
+  if(a.length<6){showReset("Your password must be at least 6 characters.");return}
+  if(a!==b){showReset("The two passwords do not match.");return}
+  $("bn").disabled=true;
+  var r=await sb.auth.updateUser({password:a});
+  if(r.error){showReset(r.error.message);return}
+  await sb.auth.signOut();recovering=false;
+  try{history.replaceState(null,"",location.pathname)}catch(e){}
+  showLogin("","Password updated successfully! Please log in with your new password.");
+}
 async function signOut(){await sb.auth.signOut();D={rate:0.15,b:[]};canEdit=false;tab="main";mon="all";showLogin()}
 async function start(session){
   UID=session.user.id;EMAIL=session.user.email;canEdit=true;
@@ -230,7 +256,11 @@ async function start(session){
   if(b.error){$("app").innerHTML='<p class="sub">Could not load: '+esc(b.error.message)+'</p><button class="b" type="button" onclick="signOut()">Sign out</button>';return}
   D.b=b.data||[];D.rate=st.data?+st.data.rate:0.15;render();
 }
-(async function(){var r=await sb.auth.getSession();r.data.session?start(r.data.session):showLogin()})();
+(async function(){
+  if(recovering){$("app").innerHTML='<p class="sub">Loading…</p>';return}
+  if(/error_code|error_description/.test(location.hash)){try{history.replaceState(null,"",location.pathname)}catch(e){}showLogin("That reset link has expired or was already used. Tap Forgot password? to get a new one.");return}
+  var r=await sb.auth.getSession();r.data.session?start(r.data.session):showLogin();
+})();
 </script>
 
 
