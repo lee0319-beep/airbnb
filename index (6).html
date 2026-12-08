@@ -69,13 +69,11 @@ input,select{width:100%;font:inherit;font-size:17px;padding:12px;border:1px soli
 <style>artifact-sync,artifact-local{display:contents}</style></head>
 <body>
 <main><div id="app"></div></main>
-<script type="application/json" id="data">{"rate":0.15,"b":[{"id":"b1","g":"Ken Hoo","ci":"2026-10-24","co":"2026-11-01","p":1558.42,"c":150,"paid":0},{"id":"b2","g":"Wong Chai Way","ci":"2026-11-08","co":"2026-11-09","p":356.35,"c":100,"paid":0},{"id":"b3","g":"Dasnee Paranthaman","ci":"2026-11-14","co":"2026-11-15","p":309.73,"c":100,"paid":0},{"id":"b4","g":"Mohd Fainal","ci":"2026-11-20","co":"2026-11-22","p":417.4,"c":150,"paid":0},{"id":"b5","g":"Aaron James","ci":"2026-11-28","co":"2026-11-29","p":354.69,"c":100,"paid":0},{"id":"b6","g":"Zhe Yen Kong","ci":"2026-11-30","co":"2026-12-01","p":383.2,"c":150,"paid":0},{"id":"b7","g":"Hanif Hasim","ci":"2026-12-04","co":"2026-12-06","p":770.15,"c":150,"paid":0},{"id":"b8","g":"Manimala","ci":"2026-12-12","co":"2026-12-14","p":844,"c":150,"paid":0,"got":false,"s":"booking"},{"id":"b9","g":"Chia Sin Bing","ci":"2026-12-25","co":"2026-12-27","p":635.2,"c":150,"paid":0,"got":false}]}</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
 <script>
-var D = JSON.parse(document.getElementById("data").textContent);
-// When the file is opened outside Claude (downloaded copy), the agent can edit and it saves on this device.
-var LOCAL = !window.claude, KEY = "airbnb_earnings_v1";
-if (LOCAL) { try { var s = localStorage.getItem(KEY); if (s) D = JSON.parse(s); } catch (e) {} }
-var canEdit = LOCAL, art = null, tab = "main", mon = "all";
+var SB_URL="https://cwuqpyfbenghgxlpemci.supabase.co",SB_KEY="sb_publishable_hmmvvlKb2rtIx1Hpkj_KcQ__e_gxwzh";
+var sb=supabase.createClient(SB_URL,SB_KEY),LOCAL=false,D={rate:0.15,b:[]};
+var canEdit=false, art = null, tab = "main", mon = "all";
 var MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 var MF = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 function $(id){return document.getElementById(id)}
@@ -89,8 +87,7 @@ function sum(a,k){return a.reduce(function(s,r){return s+r[k]},0)}
 function msg(t){var m=$("msg");if(m)m.textContent=t}
 
 function render(){
-  if(tab==="own"&&!canEdit)tab="main";
-  var showNet=canEdit&&tab!=="main";
+  var showNet=tab!=="main";
   var rate=D.rate;
   var rows=D.b.map(function(b){var base=b.p-b.c,comm=base*rate;return {id:b.id,s:b.s||"airbnb",g:b.g,ci:b.ci,co:b.co,n:nights(b.ci,b.co),p:b.p,c:b.c,base:base,comm:comm,own:base-comm,paid:b.pd?comm:(b.paid||0),got:b.got!==false}})
     .sort(function(a,b){return a.co<b.co?-1:a.co>b.co?1:0});
@@ -102,7 +99,7 @@ function render(){
   var own=sum(rows,"own"),comm=sum(rows,"comm"),paid=sum(rows,"paid"),n=sum(rows,"n");
   var pct=parseFloat((rate*100).toFixed(2));
   var h='<h1>Rental Earnings</h1><p class="sub">'+(rows.length?fd(rows[0].ci)+' – '+fd(rows[rows.length-1].co)+' '+rows[rows.length-1].co.slice(0,4):'No bookings yet')+'</p>';
-  h+='<div class="tabs"><button type="button" class="'+(tab==="main"?'on':'')+'" onclick="setTab(\'main\')">Paid out <small>'+nM+'</small></button><button type="button" class="'+(tab==="wait"?'on':'')+'" onclick="setTab(\'wait\')">Waiting <small>'+nW+'</small></button>'+(canEdit?'<button type="button" class="'+(tab==="own"?'on':'')+'" onclick="setTab(\'own\')">Owner <small>'+(nM+nW)+'</small></button>':'')+'</div>';
+  h+='<div class="tabs"><button type="button" class="'+(tab==="main"?'on':'')+'" onclick="setTab(\'main\')">Paid out <small>'+nM+'</small></button><button type="button" class="'+(tab==="wait"?'on':'')+'" onclick="setTab(\'wait\')">Waiting <small>'+nW+'</small></button>'+(true?'<button type="button" class="'+(tab==="own"?'on':'')+'" onclick="setTab(\'own\')">Owner <small>'+(nM+nW)+'</small></button>':'')+'</div>';
   if(months.length)h+='<div style="margin:0 0 16px"><select onchange="setMon(this.value)"><option value="all">All months</option>'+months.map(function(k){return '<option value="'+k+'"'+(k===mon?' selected':'')+'>'+MF[+k.slice(5)-1]+' '+k.slice(0,4)+'</option>'}).join('')+'</select></div>';
 
   if(canEdit){
@@ -149,24 +146,22 @@ function render(){
     });
   }
   h+='<p class="note">Amounts in MYR. Tap a booking to see the breakdown.'+(LOCAL?' Changes you make here are saved on this device only.':'')+'</p>';
+  h+='<p class="note">'+(canEdit?'<button class="del" type="button" onclick="lock()">Lock editing</button>':'<button class="del" type="button" onclick="showPin()">Edit</button><span id="pinbox"></span>')+'</p>';
   if(canEdit)h+='<button class="fab" type="button" onclick="toggleSheet()">+ Add booking</button>';
   $("app").innerHTML=h;
 }
 function toggleSheet(){var s=$("sheet");s.style.display=s.style.display==="none"?"block":"none";if(s.style.display==="block")window.scrollTo(0,0)}
 
+var PIN="";try{PIN=sessionStorage.getItem("pin")||""}catch(e){}
+function clean(b){return {id:b.id,g:b.g,s:b.s||"airbnb",got:b.got!==false,ci:b.ci,co:b.co,p:b.p,c:b.c,paid:b.paid||0,pd:!!b.pd}}
 async function save(){
-  if(LOCAL){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}render();return}
-  if(!art)return;
+  if(!canEdit)return;
   msg("Saving…");
   try{
-    var c=document.documentElement.cloneNode(true);
-    c.querySelector("#app").innerHTML="";
-    c.querySelector("#data").textContent=JSON.stringify(D).replace(/</g,"\\u003c");
-    await art.publish("<!DOCTYPE html>\n"+c.outerHTML);
-  }catch(e){
-    if(e&&e.code==="conflict")return;
-    msg("Could not save: "+((e&&e.message)||"please try again"));
-  }
+    var r=await sb.rpc("save_all",{p_pin:PIN,p_rate:D.rate,p_rows:D.b.map(clean)});
+    if(r.error)throw r.error;
+    render();
+  }catch(e){msg("Could not save: "+((e&&e.message)||"please try again"))}
 }
 function addBooking(){
   var g=v("fg"),ci=v("fci"),co=v("fco"),p=parseFloat(v("fp")),c=parseFloat(v("fc"));
@@ -192,14 +187,20 @@ function delBooking(btn,id){
   D.b=D.b.filter(function(b){return b.id!==id});save();
 }
 
-render();
-(async function(){
-  if(LOCAL)return;
-  try{var u=await claude.use("user");if(u)canEdit=!!(await u.canEdit())}catch(e){}
-  try{art=await claude.use("artifact")}catch(e){}
-  if(!art)canEdit=false;
-  if(canEdit)render();
-})();
+function showPin(){$("pinbox").innerHTML=' <input id="pinin" type="password" placeholder="PIN" style="padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:16px;width:110px"> <button class="b sm" type="button" onclick="unlock()">Unlock</button> <span id="pinmsg" style="color:#b91c1c"></span>';$("pinin").focus()}
+async function unlock(){
+  var p=$("pinin").value,r=await sb.rpc("check_pin",{p_pin:p});
+  if(r.data===true){PIN=p;try{sessionStorage.setItem("pin",p)}catch(e){}canEdit=true;render()}else $("pinmsg").textContent="Wrong PIN";
+}
+function lock(){PIN="";try{sessionStorage.removeItem("pin")}catch(e){}canEdit=false;render()}
+async function load(){
+  var b=await sb.from("bookings").select("*"),st=await sb.from("settings").select("rate").eq("id",1).maybeSingle();
+  if(b.error){$("app").innerHTML='<p class="sub">Could not load: '+esc(b.error.message)+'</p>';return}
+  D.b=b.data||[];D.rate=st.data?+st.data.rate:0.15;
+  if(PIN){var k=await sb.rpc("check_pin",{p_pin:PIN});canEdit=k.data===true;if(!canEdit)PIN=""}
+  render();
+}
+load();
 </script>
 
 
