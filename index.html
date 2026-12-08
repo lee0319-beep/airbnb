@@ -73,6 +73,8 @@ input,select{width:100%;font:inherit;font-size:17px;padding:12px;border:1px soli
 <script>
 var SB_URL="https://cwuqpyfbenghgxlpemci.supabase.co",SB_KEY="sb_publishable_hmmvvlKb2rtIx1Hpkj_KcQ__e_gxwzh";
 var sb=supabase.createClient(SB_URL,SB_KEY),LOCAL=false,D={rate:0.15,b:[]};
+var tryingLogin=false;
+sb.auth.onAuthStateChange(function(ev){if(tryingLogin&&ev==="SIGNED_IN")setTimeout(function(){location.reload()},150)});
 var canEdit=false, art = null, tab = "main", mon = "all";
 var MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 var MF = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -198,14 +200,16 @@ var busy=false;
 function showLogin(err,info,email){
   busy=false;
   var i='style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:17px"';
-  $("app").innerHTML='<h1>Rental Earnings</h1><p class="sub">Log in to see your bookings</p><label>Email</label><input id="le" type="email" autocomplete="username" value="'+esc(email||"")+'" '+i+'><label>Password</label><input id="lp" type="password" autocomplete="current-password" '+i+' onkeydown="if(event.key===\'Enter\')doLogin()"><p class="sub" style="margin:-6px 0 16px;font-size:13px">New here? Choose a password with at least 6 characters, then tap Create account.</p><button id="bl" class="b" type="button" onclick="doLogin()">Log in</button><button id="bs" class="b alt" type="button" style="margin-top:10px" onclick="doSignup()">Create account</button>'+(err?'<p style="color:#b91c1c">'+esc(err)+'</p>':'')+(info?'<p style="color:var(--ok);font-weight:600">'+esc(info)+'</p>':'');
+  $("app").innerHTML='<h1>Rental Earnings</h1><p class="sub">Log in to see your bookings</p><label>Email</label><input id="le" type="email" autocomplete="username" value="'+esc(email||"")+'" '+i+'><label>Password</label><input id="lp" type="password" autocomplete="current-password" '+i+' onkeydown="if(event.key===\'Enter\')doLogin()"><p class="sub" style="margin:-6px 0 16px;font-size:13px">New here? Choose a password with at least 6 characters, then tap Create account.</p><button id="bl" class="b" type="button" onclick="doLogin()">Log in</button><button id="bs" class="b alt" type="button" style="margin-top:10px" onclick="doSignup()">Create account</button>'+(err?'<p style="color:#b91c1c">'+esc(err)+'</p>':'')+(info?'<p style="color:var(--ok);font-weight:600">'+esc(info)+'</p>':'')+'<p class="sub" style="font-size:12px;margin-top:24px">version 6</p>';
 }
 function setBusy(x){busy=x;["bl","bs"].forEach(function(k){var e=$(k);if(e)e.disabled=x})}
 async function doLogin(){
   if(busy)return;setBusy(true);
-  var em=v("le"),r=await sb.auth.signInWithPassword({email:em,password:$("lp").value});
-  if(r.error){showLogin(r.error.message,"",em);return}
-  setBusy(false);start(r.data.session);
+  var b=$("bl");if(b)b.textContent="Logging in…";
+  var em=v("le");tryingLogin=true;
+  var r=await sb.auth.signInWithPassword({email:em,password:$("lp").value});
+  if(r.error){tryingLogin=false;showLogin(r.error.message,"",em);return}
+  location.reload();
 }
 async function doSignup(){
   if(busy)return;
