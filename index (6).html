@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" style="color-scheme: light;"><head>
+<meta charset="utf-8">
+<title>Rental Earnings</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#faf9f6;--card:#fff;--text:#1d1d1b;--muted:#77756f;--line:#ebe9e3;--owner:#0f766e;--me:#b45309;--ok:#166534;--btn:#1d1d1b;--btnt:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--card:#1f1f1d;--text:#f1efe9;--muted:#a3a198;--line:#33322e;--owner:#5eead4;--me:#fbbf24;--ok:#86efac;--btn:#f1efe9;--btnt:#141413}}
+:root[data-theme="dark"]{--bg:#141413;--card:#1f1f1d;--text:#f1efe9;--muted:#a3a198;--line:#33322e;--owner:#5eead4;--me:#fbbf24;--ok:#86efac;--btn:#f1efe9;--btnt:#141413}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:520px;margin:0 auto;padding:24px 18px 110px}
+h1{font-size:24px;margin:0}
+.sub{color:var(--muted);font-size:15px;margin:2px 0 20px}
+.total{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 18px}
+.t{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0}
+.t+.t{border-top:1px solid var(--line)}
+.t span{font-size:16px}
+.t b{font-size:28px;font-variant-numeric:tabular-nums}
+.t.o b{color:var(--owner)}.t.m b{color:var(--me)}
+.owed{font-size:14px;color:var(--muted);margin:10px 4px 0}
+.cols{display:grid;grid-template-columns:1fr 84px 84px;gap:6px;align-items:baseline}
+.month{margin:26px 15px 8px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+.month h2{font-size:18px;margin:0}
+.month b{text-align:right;font-size:15px;font-variant-numeric:tabular-nums}
+.colhead{margin:22px 15px 0;font-size:13px;color:var(--muted);text-align:right}
+.colhead span:first-child{text-align:left}
+.o{color:var(--owner)}.m{color:var(--me)}
+.bk{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:8px;overflow:hidden}
+.top{display:grid;grid-template-columns:1fr 84px 84px;gap:6px;align-items:center;padding:14px;cursor:pointer}
+.g{font-weight:600}
+.d{font-size:14px;color:var(--muted)}
+.r{text-align:right;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.r div small{color:var(--muted);font-size:12px;margin-right:4px}
+.more{display:none;padding:0 14px 14px;font-size:15px}
+.bk.open .more{display:block}
+.calc{background:var(--bg);border-radius:12px;padding:8px 14px;margin-bottom:4px}
+.line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;color:var(--muted);font-variant-numeric:tabular-nums}
+.line.sub{color:var(--text);border-top:1px solid var(--line);margin-top:4px;padding-top:10px}
+.line.tot{color:var(--text);font-weight:700;border-top:1px solid var(--line);margin-top:4px;padding-top:10px}
+.del{margin-right:18px;background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:14px;margin-top:14px;padding:0;cursor:pointer}
+.sheet{background:var(--card);border:2px solid var(--me);border-radius:20px;padding:16px;margin-bottom:22px}
+.sheet h3{margin:0 0 4px;font-size:18px}
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
+input,select{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.b{font:inherit;font-weight:600;border:0;border-radius:12px;padding:13px 16px;background:var(--btn);color:var(--btnt);margin-top:14px;cursor:pointer;width:100%}
+.b.alt{background:transparent;color:var(--muted);border:1px solid var(--line);margin-top:8px}
+.b.sm{width:auto;margin-top:0;padding:12px 16px}
+.inl{display:flex;gap:8px;align-items:end}.inl>div{flex:1}
+#msg{font-size:14px;color:var(--me);min-height:1.2em;margin-top:8px}
+.tabs{display:flex;background:var(--line);border-radius:14px;padding:4px;margin:0 0 18px}
+.tabs button{flex:1;font:inherit;font-weight:600;font-size:15px;border:0;background:none;color:var(--muted);padding:10px;border-radius:11px;cursor:pointer}
+.tabs button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tabs small{font-size:12px;margin-left:4px;opacity:.8}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--btn);color:var(--btnt);border:0;border-radius:99px;padding:15px 22px;font:inherit;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.note{font-size:13px;color:var(--muted);margin-top:26px;line-height:1.5}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.src{display:inline-block;white-space:nowrap;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;background:color-mix(in srgb,currentColor 14%,transparent)}
+.src.air{color:#e11d48}.src.bkg{color:#1d4ed8}.src.wt{color:var(--muted)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .src.air{color:#fb7185}:root:not([data-theme="light"]) .src.bkg{color:#93c5fd}}
+:root[data-theme="dark"] .src.air{color:#fb7185}:root[data-theme="dark"] .src.bkg{color:#93c5fd}
+
+.t span small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+</style>
+<style>artifact-sync,artifact-local{display:contents}</style></head>
+<body>
+<main><div id="app"></div></main>
+<script type="application/json" id="data">{"rate":0.15,"b":[{"id":"b1","g":"Ken Hoo","ci":"2026-10-24","co":"2026-11-01","p":1558.42,"c":150,"paid":0},{"id":"b2","g":"Wong Chai Way","ci":"2026-11-08","co":"2026-11-09","p":356.35,"c":100,"paid":0},{"id":"b3","g":"Dasnee Paranthaman","ci":"2026-11-14","co":"2026-11-15","p":309.73,"c":100,"paid":0},{"id":"b4","g":"Mohd Fainal","ci":"2026-11-20","co":"2026-11-22","p":417.4,"c":150,"paid":0},{"id":"b5","g":"Aaron James","ci":"2026-11-28","co":"2026-11-29","p":354.69,"c":100,"paid":0},{"id":"b6","g":"Zhe Yen Kong","ci":"2026-11-30","co":"2026-12-01","p":383.2,"c":150,"paid":0},{"id":"b7","g":"Hanif Hasim","ci":"2026-12-04","co":"2026-12-06","p":770.15,"c":150,"paid":0},{"id":"b8","g":"Manimala","ci":"2026-12-12","co":"2026-12-14","p":844,"c":150,"paid":0,"got":false,"s":"booking"},{"id":"b9","g":"Chia Sin Bing","ci":"2026-12-25","co":"2026-12-27","p":635.2,"c":150,"paid":0,"got":false}]}</script>
+<script>
+var D = JSON.parse(document.getElementById("data").textContent);
+// When the file is opened outside Claude (downloaded copy), the agent can edit and it saves on this device.
+var LOCAL = !window.claude, KEY = "airbnb_earnings_v1";
+if (LOCAL) { try { var s = localStorage.getItem(KEY); if (s) D = JSON.parse(s); } catch (e) {} }
+var canEdit = LOCAL, art = null, tab = "main", mon = "all";
+var MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var MF = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+function $(id){return document.getElementById(id)}
+function v(id){return $(id).value.trim()}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fm(x){return "RM "+x.toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fn(x){return x.toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fd(s){var p=s.split("-");return +p[2]+" "+MN[+p[1]-1]}
+function nights(a,b){a=a.split("-");b=b.split("-");return Math.round((Date.UTC(+b[0],+b[1]-1,+b[2])-Date.UTC(+a[0],+a[1]-1,+a[2]))/864e5)}
+function sum(a,k){return a.reduce(function(s,r){return s+r[k]},0)}
+function msg(t){var m=$("msg");if(m)m.textContent=t}
+
+function render(){
+  if(tab==="own"&&!canEdit)tab="main";
+  var showNet=canEdit&&tab!=="main";
+  var rate=D.rate;
+  var rows=D.b.map(function(b){var base=b.p-b.c,comm=base*rate;return {id:b.id,s:b.s||"airbnb",g:b.g,ci:b.ci,co:b.co,n:nights(b.ci,b.co),p:b.p,c:b.c,base:base,comm:comm,own:base-comm,paid:b.pd?comm:(b.paid||0),got:b.got!==false}})
+    .sort(function(a,b){return a.co<b.co?-1:a.co>b.co?1:0});
+  var nW=rows.filter(function(r){return !r.got}).length,nM=rows.length-nW;
+  rows=rows.filter(function(r){return tab==="own"?true:tab==="wait"?!r.got:r.got});
+  var months=[];rows.forEach(function(r){var k=r.co.slice(0,7);if(months.indexOf(k)<0)months.push(k)});
+  if(mon!=="all"&&months.indexOf(mon)<0)mon="all";
+  if(mon!=="all")rows=rows.filter(function(r){return r.co.slice(0,7)===mon});
+  var own=sum(rows,"own"),comm=sum(rows,"comm"),paid=sum(rows,"paid"),n=sum(rows,"n");
+  var pct=parseFloat((rate*100).toFixed(2));
+  var h='<h1>Rental Earnings</h1><p class="sub">'+(rows.length?fd(rows[0].ci)+' – '+fd(rows[rows.length-1].co)+' '+rows[rows.length-1].co.slice(0,4):'No bookings yet')+'</p>';
+  h+='<div class="tabs"><button type="button" class="'+(tab==="main"?'on':'')+'" onclick="setTab(\'main\')">Paid out <small>'+nM+'</small></button><button type="button" class="'+(tab==="wait"?'on':'')+'" onclick="setTab(\'wait\')">Waiting <small>'+nW+'</small></button>'+(canEdit?'<button type="button" class="'+(tab==="own"?'on':'')+'" onclick="setTab(\'own\')">Owner <small>'+(nM+nW)+'</small></button>':'')+'</div>';
+  if(months.length)h+='<div style="margin:0 0 16px"><select onchange="setMon(this.value)"><option value="all">All months</option>'+months.map(function(k){return '<option value="'+k+'"'+(k===mon?' selected':'')+'>'+MF[+k.slice(5)-1]+' '+k.slice(0,4)+'</option>'}).join('')+'</select></div>';
+
+  if(canEdit){
+    h+='<div class="sheet" id="sheet" style="display:none"><h3>Add a booking</h3>'+
+      '<label>Guest name</label><input id="fg" type="text" autocomplete="off">'+
+      '<label>Booked through</label><select id="fs"><option value="airbnb">Airbnb</option><option value="booking">Booking.com</option></select>'+
+      '<label>Platform has paid out?</label><select id="fgot"><option value="no">No, still waiting</option><option value="yes">Yes, received</option></select>'+
+      '<div class="two"><div><label>Check-in</label><input id="fci" type="date"></div><div><label>Check-out</label><input id="fco" type="date"></div></div>'+
+      '<div class="two"><div><label>Payout amount (RM)</label><input id="fp" type="number" inputmode="decimal" step="0.01"></div><div><label>Cleaning fee (RM)</label><input id="fc" type="number" inputmode="decimal" step="0.01"></div></div>'+
+      '<button class="b" type="button" onclick="addBooking()">Add booking</button>'+
+      '<div class="inl" style="margin-top:16px"><div><label>My rate (%)</label><input id="frate" type="number" inputmode="decimal" step="0.1" value="'+pct+'"></div><button class="b sm" type="button" onclick="setRate()">Save rate</button></div>'+
+      '<button class="b alt" type="button" onclick="toggleSheet()">Close</button><div id="msg"></div></div>';
+  }
+
+  if(!rows.length){h+='<div class="empty">'+(tab==="wait"?'Nothing is waiting for a platform payout.':'No paid-out bookings yet.')+(canEdit&&tab==="main"&&!D.b.length?' Tap “Add booking” to start.':'')+'</div>'}
+  else{
+    if(tab==="own")h+='<div class="total"><div class="t"><span>Platform payout<small>Paid out + waiting'+(mon==="all"?'':' · selected month')+'</small></span><b>'+fm(sum(rows,"p"))+'</b></div><div class="t"><span>Cleaning fees<small>As charged by the platform</small></span><b>– '+fm(sum(rows,"c"))+'</b></div><div class="t m"><span>My commission</span><b>– '+fm(comm)+'</b></div><div class="t o"><span>Owner true earnings</span><b>'+fm(own)+'</b></div></div>';else h+='<div class="total">'+'<div class="t'+(tab==="wait"?'':' o')+'"><span>Platform payout to owner<small>'+(tab==="wait"?'Waiting for platforms':'Already paid out by platforms')+(mon==="all"?'':' · selected month')+'</small></span><b>'+fm(sum(rows,"p"))+'</b></div>'+(tab==="wait"&&showNet?'<div class="t o"><span>Owner will earn</span><b>'+fm(own)+'</b></div>':'')+'<div class="t m"><span>'+(tab==="wait"?'I will earn':'My earnings')+'<small>'+pct+'% of the amount after cleaning fee</small></span><b>'+fm(comm)+'</b></div></div>';
+    if(tab!=="own")h+='<p class="owed">'+(tab==="wait"?'Expected amounts, not counted yet. They move to Paid out when you tap “Payout received”.':comm-paid>0.005?'Still to be paid to me: <b>'+fm(comm-paid)+'</b>':'<span style="color:var(--ok)">All my earnings have been paid ✓</span>')+'</p>';
+    h+='<div class="cols colhead"><span></span><span>'+(showNet?'Owner (RM)':'Payout (RM)')+'</span><span>Me (RM)</span></div>';
+    var order=[],g={};
+    rows.forEach(function(r){var k=r.co.slice(0,7);if(!g[k]){g[k]=[];order.push(k)}g[k].push(r)});
+    order.forEach(function(k){
+      var a=g[k];
+      h+='<div class="month cols"><h2>'+MF[+k.slice(5)-1]+(rows[0].co.slice(0,4)!==rows[rows.length-1].co.slice(0,4)?' '+k.slice(0,4):'')+'</h2><b class="o">'+fn(sum(a,showNet?"own":"p"))+'</b><b class="m">'+fn(sum(a,"comm"))+'</b></div>';
+      a.forEach(function(r){
+        var ok=r.paid>=r.comm-0.005;
+        h+='<div class="bk"><div class="top" onclick="this.parentNode.classList.toggle(\'open\')"><div><div class="g">'+esc(r.g)+' <span class="src '+(r.s==="booking"?'bkg">Booking.com':'air">Airbnb')+'</span>'+(tab==="own"&&!r.got?' <span class="src wt">Waiting</span>':'')+'</div><div class="d">'+fd(r.ci)+' → '+fd(r.co)+' · '+r.n+(r.n>1?' nights':' night')+'</div></div>'+
+          '<div class="r o">'+fn(showNet?r.own:r.p)+'</div><div class="r m">'+fn(r.comm)+'</div></div>'+
+          '<div class="more"><div class="calc"><div class="line"><span>'+(r.s==="booking"?'Booking.com':'Airbnb')+' payout</span><span>'+fn(r.p)+'</span></div>'+
+          '<div class="line"><span>Less cleaning fee (paid to cleaner)</span><span>– '+fn(r.c)+'</span></div>'+
+          '<div class="line sub"><span>Amount for my commission</span><span>'+fn(r.base)+'</span></div>'+
+          '<div class="line"><span>My commission ('+pct+'%)</span><span class="m">'+fn(r.comm)+'</span></div>'+
+          (showNet?'<div class="line tot"><span>Owner keeps</span><span class="o">'+fn(r.own)+'</span></div>':'')+'</div>'+
+          '';
+        if(canEdit){
+          if(!r.got)h+='<button class="b" type="button" style="margin:0 0 4px" onclick="setGot(\''+r.id+'\',true)">Payout received ✓ Move to main page</button>';
+          h+='<div class="two"><div><label>Booked through</label><select id="sr_'+r.id+'" onchange="setSource(\''+r.id+'\')"><option value="airbnb"'+(r.s==="booking"?'':' selected')+'>Airbnb</option><option value="booking"'+(r.s==="booking"?' selected':'')+'>Booking.com</option></select></div>'+
+            (r.got?'<div><label>Owner paid me?</label><select id="pd_'+r.id+'" onchange="setPaid(\''+r.id+'\')"><option value="no"'+(ok?'':' selected')+'>No</option><option value="yes"'+(ok?' selected':'')+'>Yes</option></select></div>':'')+'</div>';
+          h+=
+             (r.got?'<button class="del" type="button" onclick="setGot(\''+r.id+'\',false)">Move back to Waiting</button>':'')+'<button class="del" type="button" onclick="delBooking(this,\''+r.id+'\')">Delete this booking</button>';
+        }
+        h+='</div></div>';
+      });
+    });
+  }
+  h+='<p class="note">Amounts in MYR. Tap a booking to see the breakdown.'+(LOCAL?' Changes you make here are saved on this device only.':'')+'</p>';
+  if(canEdit)h+='<button class="fab" type="button" onclick="toggleSheet()">+ Add booking</button>';
+  $("app").innerHTML=h;
+}
+function toggleSheet(){var s=$("sheet");s.style.display=s.style.display==="none"?"block":"none";if(s.style.display==="block")window.scrollTo(0,0)}
+
+async function save(){
+  if(LOCAL){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}render();return}
+  if(!art)return;
+  msg("Saving…");
+  try{
+    var c=document.documentElement.cloneNode(true);
+    c.querySelector("#app").innerHTML="";
+    c.querySelector("#data").textContent=JSON.stringify(D).replace(/</g,"\\u003c");
+    await art.publish("<!DOCTYPE html>\n"+c.outerHTML);
+  }catch(e){
+    if(e&&e.code==="conflict")return;
+    msg("Could not save: "+((e&&e.message)||"please try again"));
+  }
+}
+function addBooking(){
+  var g=v("fg"),ci=v("fci"),co=v("fco"),p=parseFloat(v("fp")),c=parseFloat(v("fc"));
+  if(!g||!ci||!co||isNaN(p)||isNaN(c)){msg("Please fill in every field.");return}
+  if(co<=ci){msg("Check-out must be after check-in.");return}
+  D.b.push({id:"b"+Date.now(),s:$("fs").value,got:$("fgot").value==="yes",g:g,ci:ci,co:co,p:p,c:c,paid:0});save();
+}
+function setRate(){
+  var r=parseFloat(v("frate"));
+  if(isNaN(r)||r<0||r>100){msg("Enter a rate between 0 and 100.");return}
+  D.rate=r/100;save();
+}
+function setPaid(id){
+  var x=$("pd_"+id).value==="yes";
+  D.b.forEach(function(b){if(b.id===id){b.pd=x;b.paid=0}});save();
+}
+function setSource(id){var x=$("sr_"+id).value;D.b.forEach(function(b){if(b.id===id)b.s=x});save();}
+function setTab(t){tab=t;render();}
+function setMon(m){mon=m;render();}
+function setGot(id,x){D.b.forEach(function(b){if(b.id===id){b.got=x;if(!x)b.pd=false}});save();}
+function delBooking(btn,id){
+  if(btn.dataset.sure!=="1"){btn.dataset.sure="1";btn.textContent="Tap again to confirm delete";return}
+  D.b=D.b.filter(function(b){return b.id!==id});save();
+}
+
+render();
+(async function(){
+  if(LOCAL)return;
+  try{var u=await claude.use("user");if(u)canEdit=!!(await u.canEdit())}catch(e){}
+  try{art=await claude.use("artifact")}catch(e){}
+  if(!art)canEdit=false;
+  if(canEdit)render();
+})();
+</script>
+
+
+</body></html>
