@@ -146,20 +146,23 @@ function render(){
     });
   }
   h+='<p class="note">Amounts in MYR. Tap a booking to see the breakdown.'+(LOCAL?' Changes you make here are saved on this device only.':'')+'</p>';
-  h+='<p class="note">'+(canEdit?'<button class="del" type="button" onclick="lock()">Lock editing</button>':'<button class="del" type="button" onclick="showPin()">Edit</button><span id="pinbox"></span>')+'</p>';
+  h+='<p class="note">'+esc(EMAIL)+' · <button class="del" type="button" onclick="signOut()">Sign out</button></p>';
   if(canEdit)h+='<button class="fab" type="button" onclick="toggleSheet()">+ Add booking</button>';
   $("app").innerHTML=h;
 }
 function toggleSheet(){var s=$("sheet");s.style.display=s.style.display==="none"?"block":"none";if(s.style.display==="block")window.scrollTo(0,0)}
 
-var PIN="";try{PIN=sessionStorage.getItem("pin")||""}catch(e){}
-function clean(b){return {id:b.id,g:b.g,s:b.s||"airbnb",got:b.got!==false,ci:b.ci,co:b.co,p:b.p,c:b.c,paid:b.paid||0,pd:!!b.pd}}
+var UID="",EMAIL="";
+function clean(b){return {user_id:UID,id:b.id,g:b.g,s:b.s||"airbnb",got:b.got!==false,ci:b.ci,co:b.co,p:b.p,c:b.c,paid:b.paid||0,pd:!!b.pd}}
 async function save(){
   if(!canEdit)return;
   msg("Saving…");
   try{
-    var r=await sb.rpc("save_all",{p_pin:PIN,p_rate:D.rate,p_rows:D.b.map(clean)});
+    var r=await sb.from("bookings").upsert(D.b.map(clean),{onConflict:"user_id,id"});if(r.error)throw r.error;
+    var ids=D.b.map(function(b){return b.id});
+    r=ids.length?await sb.from("bookings").delete().not("id","in","("+ids.join(",")+")"):await sb.from("bookings").delete().neq("id","");
     if(r.error)throw r.error;
+    r=await sb.from("settings").upsert({user_id:UID,rate:D.rate},{onConflict:"user_id"});if(r.error)throw r.error;
     render();
   }catch(e){msg("Could not save: "+((e&&e.message)||"please try again"))}
 }
@@ -187,20 +190,30 @@ function delBooking(btn,id){
   D.b=D.b.filter(function(b){return b.id!==id});save();
 }
 
-function showPin(){$("pinbox").innerHTML=' <input id="pinin" type="password" placeholder="PIN" style="padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:16px;width:110px"> <button class="b sm" type="button" onclick="unlock()">Unlock</button> <span id="pinmsg" style="color:#b91c1c"></span>';$("pinin").focus()}
-async function unlock(){
-  var p=$("pinin").value,r=await sb.rpc("check_pin",{p_pin:p});
-  if(r.data===true){PIN=p;try{sessionStorage.setItem("pin",p)}catch(e){}canEdit=true;render()}else $("pinmsg").textContent="Wrong PIN";
+function showLogin(err,info){
+  var i='style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:17px"';
+  $("app").innerHTML='<h1>Rental Earnings</h1><p class="sub">Log in to see your bookings</p><label>Email</label><input id="le" type="email" autocomplete="username" '+i+'><label>Password</label><input id="lp" type="password" autocomplete="current-password" '+i+' onkeydown="if(event.key===\'Enter\')doLogin()"><button class="b" type="button" onclick="doLogin()">Log in</button><button class="b alt" type="button" style="margin-top:10px" onclick="doSignup()">Create account</button>'+(err?'<p style="color:#b91c1c">'+esc(err)+'</p>':'')+(info?'<p style="color:var(--ok)">'+esc(info)+'</p>':'');
 }
-function lock(){PIN="";try{sessionStorage.removeItem("pin")}catch(e){}canEdit=false;render()}
-async function load(){
-  var b=await sb.from("bookings").select("*"),st=await sb.from("settings").select("rate").eq("id",1).maybeSingle();
-  if(b.error){$("app").innerHTML='<p class="sub">Could not load: '+esc(b.error.message)+'</p>';return}
-  D.b=b.data||[];D.rate=st.data?+st.data.rate:0.15;
-  if(PIN){var k=await sb.rpc("check_pin",{p_pin:PIN});canEdit=k.data===true;if(!canEdit)PIN=""}
-  render();
+async function doLogin(){
+  var r=await sb.auth.signInWithPassword({email:v("le"),password:$("lp").value});
+  if(r.error){showLogin(r.error.message);return}
+  start(r.data.session);
 }
-load();
+async function doSignup(){
+  var p=$("lp").value;if(p.length<6){showLogin("Password must be at least 6 characters.");return}
+  var r=await sb.auth.signUp({email:v("le"),password:p});
+  if(r.error){showLogin(r.error.message);return}
+  if(r.data.session)start(r.data.session);else showLogin("","Account created. Check your email to confirm it, then log in.");
+}
+async function signOut(){await sb.auth.signOut();D={rate:0.15,b:[]};canEdit=false;tab="main";mon="all";showLogin()}
+async function start(session){
+  UID=session.user.id;EMAIL=session.user.email;canEdit=true;
+  $("app").innerHTML='<p class="sub">Loading…</p>';
+  var b=await sb.from("bookings").select("*"),st=await sb.from("settings").select("rate").eq("user_id",UID).maybeSingle();
+  if(b.error){$("app").innerHTML='<p class="sub">Could not load: '+esc(b.error.message)+'</p><button class="b" type="button" onclick="signOut()">Sign out</button>';return}
+  D.b=b.data||[];D.rate=st.data?+st.data.rate:0.15;render();
+}
+(async function(){var r=await sb.auth.getSession();r.data.session?start(r.data.session):showLogin()})();
 </script>
 
 
