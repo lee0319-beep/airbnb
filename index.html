@@ -5,10 +5,10 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#faf9f6;--card:#fff;--text:#1d1d1b;--muted:#77756f;--line:#ebe9e3;--owner:#0f766e;--me:#b45309;--ok:#166534;--btn:#1d1d1b;--btnt:#fff;
+:root{--bg:#faf9f6;--card:#fff;--text:#1d1d1b;--muted:#77756f;--line:#ebe9e3;--owner:#0f766e;--me:#b45309;--ok:#166534;--btn:#1d1d1b;--btnt:#fff;--selbg:#b45309;--rng:#fde9cf;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--card:#1f1f1d;--text:#f1efe9;--muted:#a3a198;--line:#33322e;--owner:#5eead4;--me:#fbbf24;--ok:#86efac;--btn:#f1efe9;--btnt:#141413}}
-:root[data-theme="dark"]{--bg:#141413;--card:#1f1f1d;--text:#f1efe9;--muted:#a3a198;--line:#33322e;--owner:#5eead4;--me:#fbbf24;--ok:#86efac;--btn:#f1efe9;--btnt:#141413}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--card:#1f1f1d;--text:#f1efe9;--muted:#a3a198;--line:#33322e;--owner:#5eead4;--me:#fbbf24;--ok:#86efac;--btn:#f1efe9;--btnt:#141413;--selbg:#fbbf24;--rng:#3a2f1c}}
+:root[data-theme="dark"]{--bg:#141413;--card:#1f1f1d;--text:#f1efe9;--muted:#a3a198;--line:#33322e;--owner:#5eead4;--me:#fbbf24;--ok:#86efac;--btn:#f1efe9;--btnt:#141413;--selbg:#fbbf24;--rng:#3a2f1c}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
@@ -19,6 +19,7 @@ h1{font-size:24px;margin:0}
 .t{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0}
 .t+.t{border-top:1px solid var(--line)}
 .t span{font-size:16px}
+.t span small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 .t b{font-size:28px;font-variant-numeric:tabular-nums}
 .t.o b{color:var(--owner)}.t.m b{color:var(--me)}
 .owed{font-size:14px;color:var(--muted);margin:10px 4px 0}
@@ -34,24 +35,25 @@ h1{font-size:24px;margin:0}
 .g{font-weight:600}
 .d{font-size:14px;color:var(--muted)}
 .r{text-align:right;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.r div small{color:var(--muted);font-size:12px;margin-right:4px}
 .more{display:none;padding:0 14px 14px;font-size:15px}
 .bk.open .more{display:block}
 .calc{background:var(--bg);border-radius:12px;padding:8px 14px;margin-bottom:4px}
 .line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;color:var(--muted);font-variant-numeric:tabular-nums}
-.line.sub{color:var(--text);border-top:1px solid var(--line);margin-top:4px;padding-top:10px}
+.line.sb{color:var(--text);border-top:1px solid var(--line);margin-top:4px;padding-top:10px}
 .line.tot{color:var(--text);font-weight:700;border-top:1px solid var(--line);margin-top:4px;padding-top:10px}
 .del{margin-right:18px;background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:14px;margin-top:14px;padding:0;cursor:pointer}
-.sheet{background:var(--card);border:2px solid var(--me);border-radius:20px;padding:16px;margin-bottom:22px}
-.sheet h3{margin:0 0 4px;font-size:18px}
+.sheet,.edit{background:var(--card);border:2px solid var(--me);border-radius:20px;padding:16px;margin-bottom:22px}
+.edit{margin:6px 0 0;border-radius:14px;background:var(--bg)}
+.sheet h3,.edit h3{margin:0 0 4px;font-size:18px}
 label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
 input,select{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text)}
+.edit input,.edit select{background:var(--card)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .b{font:inherit;font-weight:600;border:0;border-radius:12px;padding:13px 16px;background:var(--btn);color:var(--btnt);margin-top:14px;cursor:pointer;width:100%}
 .b.alt{background:transparent;color:var(--muted);border:1px solid var(--line);margin-top:8px}
 .b.sm{width:auto;margin-top:0;padding:12px 16px}
 .inl{display:flex;gap:8px;align-items:end}.inl>div{flex:1}
-#msg{font-size:14px;color:var(--me);min-height:1.2em;margin-top:8px}
+.msg{font-size:14px;color:var(--me);min-height:1.2em;margin-top:8px}
 .tabs{display:flex;background:var(--line);border-radius:14px;padding:4px;margin:0 0 18px}
 .tabs button{flex:1;font:inherit;font-weight:600;font-size:15px;border:0;background:none;color:var(--muted);padding:10px;border-radius:11px;cursor:pointer}
 .tabs button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -63,99 +65,159 @@ input,select{width:100%;font:inherit;font-size:17px;padding:12px;border:1px soli
 .src.air{color:#e11d48}.src.bkg{color:#1d4ed8}.src.wt{color:var(--muted)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .src.air{color:#fb7185}:root:not([data-theme="light"]) .src.bkg{color:#93c5fd}}
 :root[data-theme="dark"] .src.air{color:#fb7185}:root[data-theme="dark"] .src.bkg{color:#93c5fd}
-
-.t span small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
-</style>
-<style>artifact-sync,artifact-local{display:contents}</style></head>
+/* range calendar */
+.cal{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px}
+.cs{font-size:15px;font-weight:600;text-align:center;margin-bottom:6px;color:var(--me)}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ch b{font-size:16px}
+.ch button{border:0;background:var(--bg);color:var(--text);width:38px;height:38px;border-radius:10px;font-size:18px;cursor:pointer}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
+.cg i{font-style:normal;font-size:12px;color:var(--muted);text-align:center;padding:4px 0}
+.cg button{border:0;background:none;color:var(--text);font:inherit;font-size:15px;height:40px;cursor:pointer;border-radius:0;padding:0}
+.cg button.in{background:var(--rng)}
+.cg button.s,.cg button.e{background:var(--selbg);color:#fff;font-weight:700}
+.cg button.s{border-radius:99px 0 0 99px}.cg button.e{border-radius:0 99px 99px 0}
+.cg button.s.e{border-radius:99px}
+</style></head>
 <body>
 <main><div id="app"></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
 <script>
 var SB_URL="https://cwuqpyfbenghgxlpemci.supabase.co",SB_KEY="sb_publishable_hmmvvlKb2rtIx1Hpkj_KcQ__e_gxwzh";
-var sb=supabase.createClient(SB_URL,SB_KEY),LOCAL=false,D={rate:0.15,b:[]};
+var sb=supabase.createClient(SB_URL,SB_KEY),D={rate:0.15,b:[]};
 var tryingLogin=false,recovering=/type=recovery/.test(location.hash);
 sb.auth.onAuthStateChange(function(ev){
   if(ev==="PASSWORD_RECOVERY"){recovering=true;setTimeout(showReset,0);return}
   if(tryingLogin&&ev==="SIGNED_IN")setTimeout(function(){location.reload()},150)});
-var canEdit=false, art = null, tab = "main", mon = "all";
-var MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-var MF = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+var canEdit=false,tab="main",mon="all",sheetOpen=false,editing=null,openIds={},cal={};
+var MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var MF=["January","February","March","April","May","June","July","August","September","October","November","December"];
 function $(id){return document.getElementById(id)}
-function v(id){return $(id).value.trim()}
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function fm(x){return "RM "+x.toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function v(id){var e=$(id);return e?e.value.trim():""}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fm(x){return "RM "+fn(x)}
 function fn(x){return x.toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function fd(s){var p=s.split("-");return +p[2]+" "+MN[+p[1]-1]}
+function pad(n){return (n<10?"0":"")+n}
 function nights(a,b){a=a.split("-");b=b.split("-");return Math.round((Date.UTC(+b[0],+b[1]-1,+b[2])-Date.UTC(+a[0],+a[1]-1,+a[2]))/864e5)}
 function sum(a,k){return a.reduce(function(s,r){return s+r[k]},0)}
 function toast(t){var e=$("toast");if(!e){e=document.createElement("div");e.id="toast";e.style.cssText="position:fixed;left:16px;right:16px;bottom:90px;max-width:488px;margin:0 auto;padding:12px 16px;border-radius:12px;background:#1d1d1b;color:#fff;font-size:15px;z-index:99;text-align:center";document.body.appendChild(e)}e.textContent=t;e.style.display="block";clearTimeout(e.t);e.t=setTimeout(function(){e.style.display="none"},6000)}
-function msg(t){var m=$("msg");if(m)m.textContent=t;if(/could not|fail|error|denied/i.test(t))toast(t)}
+function msg(t){var m=document.querySelectorAll(".msg");for(var i=0;i<m.length;i++)m[i].textContent=t;if(/could not|fail|error|denied/i.test(t))toast(t)}
+
+/* ---------- single-interface range calendar ---------- */
+function newCal(ci,co){
+  var base=ci||new Date().toISOString().slice(0,10);
+  return {ci:ci||"",co:co||"",y:+base.slice(0,4),m:+base.slice(5,7)-1};
+}
+function calHTML(p){
+  var c=cal[p],first=new Date(Date.UTC(c.y,c.m,1)).getUTCDay(),dim=new Date(Date.UTC(c.y,c.m+1,0)).getUTCDate();
+  var s=!c.ci?"Tap your check-in date":!c.co?fd(c.ci)+" → now tap check-out":fd(c.ci)+" → "+fd(c.co)+" · "+nights(c.ci,c.co)+(nights(c.ci,c.co)>1?" nights":" night");
+  var h='<div class="cs">'+s+'</div><div class="ch"><button type="button" onclick="calMove(\''+p+'\',-1)">‹</button><b>'+MF[c.m]+' '+c.y+'</b><button type="button" onclick="calMove(\''+p+'\',1)">›</button></div><div class="cg">';
+  ["S","M","T","W","T","F","S"].forEach(function(d){h+='<i>'+d+'</i>'});
+  for(var i=0;i<first;i++)h+='<span></span>';
+  for(var d=1;d<=dim;d++){
+    var iso=c.y+"-"+pad(c.m+1)+"-"+pad(d),k="";
+    if(iso===c.ci)k+=" s";
+    if(iso===c.co)k+=" e";
+    if(c.ci&&c.co&&iso>c.ci&&iso<c.co)k+=" in";
+    h+='<button type="button" class="'+k+'" onclick="pickDay(\''+p+'\',\''+iso+'\')">'+d+'</button>';
+  }
+  return h+'</div>';
+}
+function drawCal(p){var e=$(p+"cal");if(e)e.innerHTML=calHTML(p)}
+function calMove(p,d){var c=cal[p];c.m+=d;if(c.m<0){c.m=11;c.y--}if(c.m>11){c.m=0;c.y++}drawCal(p)}
+function pickDay(p,iso){
+  var c=cal[p];
+  if(!c.ci||c.co||iso<=c.ci){c.ci=iso;c.co=""}else c.co=iso;
+  drawCal(p);
+}
+
+/* ---------- shared booking form ---------- */
+function fields(p,b){
+  return '<label>Guest name</label><input id="'+p+'g" type="text" autocomplete="off" value="'+esc(b.g)+'">'+
+    '<label>Booked through</label><select id="'+p+'s"><option value="airbnb"'+(b.s==="booking"?'':' selected')+'>Airbnb</option><option value="booking"'+(b.s==="booking"?' selected':'')+'>Booking.com</option></select>'+
+    '<label>Platform has paid out?</label><select id="'+p+'got"><option value="no"'+(b.got?'':' selected')+'>No, still waiting</option><option value="yes"'+(b.got?' selected':'')+'>Yes, received</option></select>'+
+    '<label>Check-in → Check-out</label><div id="'+p+'cal" class="cal">'+calHTML(p)+'</div>'+
+    '<div class="two"><div><label>Payout amount (RM)</label><input id="'+p+'p" type="number" inputmode="decimal" step="0.01" value="'+(b.p==null?'':b.p)+'"></div><div><label>Cleaning fee (RM)</label><input id="'+p+'c" type="number" inputmode="decimal" step="0.01" value="'+(b.c==null?'':b.c)+'"></div></div>';
+}
+function readForm(p){
+  var g=v(p+"g"),c=cal[p],pay=parseFloat(v(p+"p")),cl=parseFloat(v(p+"c"));
+  if(!g){msg("Please enter the guest name.");return null}
+  if(!c.ci||!c.co){msg("Please pick check-in and check-out on the calendar.");return null}
+  if(isNaN(pay)||isNaN(cl)){msg("Please fill in payout and cleaning fee.");return null}
+  if(pay<0||cl<0){msg("Amounts cannot be negative.");return null}
+  if(cl>pay){msg("Cleaning fee is higher than the payout. Please check.");return null}
+  return {g:g,s:$(p+"s").value,got:$(p+"got").value==="yes",ci:c.ci,co:c.co,p:pay,c:cl};
+}
 
 function render(){
-  var showNet=tab!=="main";
-  var rate=D.rate;
-  var rows=D.b.map(function(b){var base=b.p-b.c,comm=base*rate;return {id:b.id,s:b.s||"airbnb",g:b.g,ci:b.ci,co:b.co,n:nights(b.ci,b.co),p:b.p,c:b.c,base:base,comm:comm,own:base-comm,paid:b.pd?comm:(b.paid||0),got:b.got!==false}})
-    .sort(function(a,b){return a.co<b.co?-1:a.co>b.co?1:0});
-  var nW=rows.filter(function(r){return !r.got}).length,nM=rows.length-nW;
-  rows=rows.filter(function(r){return tab==="own"?true:tab==="wait"?!r.got:r.got});
+  var showNet=tab!=="main",rate=D.rate;
+  var all=D.b.map(function(b){var base=b.p-b.c,comm=base*rate;return {id:b.id,s:b.s||"airbnb",g:b.g,ci:b.ci,co:b.co,n:nights(b.ci,b.co),p:b.p,c:b.c,base:base,comm:comm,own:base-comm,paid:b.pd?comm:(b.paid||0),got:b.got!==false}})
+    .sort(function(a,b){return a.co<b.co?-1:a.co>b.co?1:(a.ci<b.ci?-1:a.ci>b.ci?1:0)});
+  var nW=all.filter(function(r){return !r.got}).length,nM=all.length-nW;
+  var rows=all.filter(function(r){return tab==="own"?true:tab==="wait"?!r.got:r.got});
   var months=[];rows.forEach(function(r){var k=r.co.slice(0,7);if(months.indexOf(k)<0)months.push(k)});
   if(mon!=="all"&&months.indexOf(mon)<0)mon="all";
   if(mon!=="all")rows=rows.filter(function(r){return r.co.slice(0,7)===mon});
-  var own=sum(rows,"own"),comm=sum(rows,"comm"),paid=sum(rows,"paid"),n=sum(rows,"n");
+  var own=sum(rows,"own"),comm=sum(rows,"comm"),paid=sum(rows,"paid");
   var pct=parseFloat((rate*100).toFixed(2));
-  var h='<h1>Rental Earnings</h1><p class="sub">'+(rows.length?fd(rows[0].ci)+' – '+fd(rows[rows.length-1].co)+' '+rows[rows.length-1].co.slice(0,4):'No bookings yet')+'</p>';
-  h+='<div class="tabs"><button type="button" class="'+(tab==="main"?'on':'')+'" onclick="setTab(\'main\')">Paid out <small>'+nM+'</small></button><button type="button" class="'+(tab==="wait"?'on':'')+'" onclick="setTab(\'wait\')">Waiting <small>'+nW+'</small></button>'+(true?'<button type="button" class="'+(tab==="own"?'on':'')+'" onclick="setTab(\'own\')">Owner <small>'+(nM+nW)+'</small></button>':'')+'</div>';
+  var minCi=rows.length?rows.reduce(function(m,r){return r.ci<m?r.ci:m},rows[0].ci):"";
+  var h='<h1>Rental Earnings</h1><p class="sub">'+(rows.length?fd(minCi)+' '+minCi.slice(0,4)+' – '+fd(rows[rows.length-1].co)+' '+rows[rows.length-1].co.slice(0,4):'No bookings yet')+'</p>';
+  h+='<div class="tabs"><button type="button" class="'+(tab==="main"?'on':'')+'" onclick="setTab(\'main\')">Paid out <small>'+nM+'</small></button><button type="button" class="'+(tab==="wait"?'on':'')+'" onclick="setTab(\'wait\')">Waiting <small>'+nW+'</small></button><button type="button" class="'+(tab==="own"?'on':'')+'" onclick="setTab(\'own\')">Owner <small>'+(nM+nW)+'</small></button></div>';
   if(months.length)h+='<div style="margin:0 0 16px"><select onchange="setMon(this.value)"><option value="all">All months</option>'+months.map(function(k){return '<option value="'+k+'"'+(k===mon?' selected':'')+'>'+MF[+k.slice(5)-1]+' '+k.slice(0,4)+'</option>'}).join('')+'</select></div>';
 
   if(canEdit){
-    h+='<div class="sheet" id="sheet" style="display:none"><h3>Add a booking</h3>'+
-      '<label>Guest name</label><input id="fg" type="text" autocomplete="off">'+
-      '<label>Booked through</label><select id="fs"><option value="airbnb">Airbnb</option><option value="booking">Booking.com</option></select>'+
-      '<label>Platform has paid out?</label><select id="fgot"><option value="no">No, still waiting</option><option value="yes">Yes, received</option></select>'+
-      '<div class="two"><div><label>Check-in</label><input id="fci" type="date"></div><div><label>Check-out</label><input id="fco" type="date"></div></div>'+
-      '<div class="two"><div><label>Payout amount (RM)</label><input id="fp" type="number" inputmode="decimal" step="0.01"></div><div><label>Cleaning fee (RM)</label><input id="fc" type="number" inputmode="decimal" step="0.01"></div></div>'+
+    h+='<div class="sheet" id="sheet" style="display:'+(sheetOpen?'block':'none')+'"><h3>Add a booking</h3>'+
+      fields("a",{g:"",s:"airbnb",got:false,p:null,c:null})+
       '<button class="b" type="button" onclick="addBooking()">Add booking</button>'+
       '<div class="inl" style="margin-top:16px"><div><label>My rate (%)</label><input id="frate" type="number" inputmode="decimal" step="0.1" value="'+pct+'"></div><button class="b sm" type="button" onclick="setRate()">Save rate</button></div>'+
-      '<button class="b alt" type="button" onclick="toggleSheet()">Close</button><div id="msg"></div></div>';
+      '<button class="b alt" type="button" onclick="toggleSheet()">Close</button><div class="msg"></div></div>';
   }
 
-  if(!rows.length){h+='<div class="empty">'+(tab==="wait"?'Nothing is waiting for a platform payout.':'No paid-out bookings yet.')+(!D.b.length?' Tap “+ Add booking” to add your first one.':'')+'</div>'}
+  if(!rows.length){h+='<div class="empty">'+(tab==="wait"?'Nothing is waiting for a platform payout.':tab==="own"?'No bookings yet.':'No paid-out bookings yet.')+(!D.b.length?' Tap “+ Add booking” to add your first one.':'')+'</div>'}
   else{
-    if(tab==="own")h+='<div class="total"><div class="t"><span>Platform payout<small>Paid out + waiting'+(mon==="all"?'':' · selected month')+'</small></span><b>'+fm(sum(rows,"p"))+'</b></div><div class="t"><span>Cleaning fees<small>As charged by the platform</small></span><b>– '+fm(sum(rows,"c"))+'</b></div><div class="t m"><span>My commission</span><b>– '+fm(comm)+'</b></div><div class="t o"><span>Owner true earnings</span><b>'+fm(own)+'</b></div></div>';else h+='<div class="total">'+'<div class="t'+(tab==="wait"?'':' o')+'"><span>Platform payout to owner<small>'+(tab==="wait"?'Waiting for platforms':'Already paid out by platforms')+(mon==="all"?'':' · selected month')+'</small></span><b>'+fm(sum(rows,"p"))+'</b></div>'+(tab==="wait"&&showNet?'<div class="t o"><span>Owner will earn</span><b>'+fm(own)+'</b></div>':'')+'<div class="t m"><span>'+(tab==="wait"?'I will earn':'My earnings')+'<small>'+pct+'% of the amount after cleaning fee</small></span><b>'+fm(comm)+'</b></div></div>';
+    if(tab==="own")h+='<div class="total"><div class="t"><span>Platform payout<small>Paid out + waiting'+(mon==="all"?'':' · selected month')+'</small></span><b>'+fm(sum(rows,"p"))+'</b></div><div class="t"><span>Cleaning fees<small>As charged by the platform</small></span><b>– '+fm(sum(rows,"c"))+'</b></div><div class="t m"><span>My commission</span><b>– '+fm(comm)+'</b></div><div class="t o"><span>Owner true earnings</span><b>'+fm(own)+'</b></div></div>';
+    else h+='<div class="total"><div class="t'+(tab==="wait"?'':' o')+'"><span>Platform payout to owner<small>'+(tab==="wait"?'Waiting for platforms':'Already paid out by platforms')+(mon==="all"?'':' · selected month')+'</small></span><b>'+fm(sum(rows,"p"))+'</b></div>'+(tab==="wait"&&showNet?'<div class="t o"><span>Owner will earn</span><b>'+fm(own)+'</b></div>':'')+'<div class="t m"><span>'+(tab==="wait"?'I will earn':'My earnings')+'<small>'+pct+'% of the amount after cleaning fee</small></span><b>'+fm(comm)+'</b></div></div>';
     if(tab!=="own")h+='<p class="owed">'+(tab==="wait"?'Expected amounts, not counted yet. They move to Paid out when you tap “Payout received”.':comm-paid>0.005?'Still to be paid to me: <b>'+fm(comm-paid)+'</b>':'<span style="color:var(--ok)">All my earnings have been paid ✓</span>')+'</p>';
     h+='<div class="cols colhead"><span></span><span>'+(showNet?'Owner (RM)':'Payout (RM)')+'</span><span>Me (RM)</span></div>';
     var order=[],g={};
     rows.forEach(function(r){var k=r.co.slice(0,7);if(!g[k]){g[k]=[];order.push(k)}g[k].push(r)});
+    var multiYear=rows[0].co.slice(0,4)!==rows[rows.length-1].co.slice(0,4);
     order.forEach(function(k){
       var a=g[k];
-      h+='<div class="month cols"><h2>'+MF[+k.slice(5)-1]+(rows[0].co.slice(0,4)!==rows[rows.length-1].co.slice(0,4)?' '+k.slice(0,4):'')+'</h2><b class="o">'+fn(sum(a,showNet?"own":"p"))+'</b><b class="m">'+fn(sum(a,"comm"))+'</b></div>';
+      h+='<div class="month cols"><h2>'+MF[+k.slice(5)-1]+(multiYear?' '+k.slice(0,4):'')+'</h2><b class="o">'+fn(sum(a,showNet?"own":"p"))+'</b><b class="m">'+fn(sum(a,"comm"))+'</b></div>';
       a.forEach(function(r){
-        var ok=r.paid>=r.comm-0.005;
-        h+='<div class="bk"><div class="top" onclick="this.parentNode.classList.toggle(\'open\')"><div><div class="g">'+esc(r.g)+' <span class="src '+(r.s==="booking"?'bkg">Booking.com':'air">Airbnb')+'</span>'+(tab==="own"&&!r.got?' <span class="src wt">Waiting</span>':'')+'</div><div class="d">'+fd(r.ci)+' → '+fd(r.co)+' · '+r.n+(r.n>1?' nights':' night')+'</div></div>'+
-          '<div class="r o">'+fn(showNet?r.own:r.p)+'</div><div class="r m">'+fn(r.comm)+'</div></div>'+
-          '<div class="more"><div class="calc"><div class="line"><span>'+(r.s==="booking"?'Booking.com':'Airbnb')+' payout</span><span>'+fn(r.p)+'</span></div>'+
-          '<div class="line"><span>Less cleaning fee (paid to cleaner)</span><span>– '+fn(r.c)+'</span></div>'+
-          '<div class="line sub"><span>Amount for my commission</span><span>'+fn(r.base)+'</span></div>'+
-          '<div class="line"><span>My commission ('+pct+'%)</span><span class="m">'+fn(r.comm)+'</span></div>'+
-          (showNet?'<div class="line tot"><span>Owner keeps</span><span class="o">'+fn(r.own)+'</span></div>':'')+'</div>'+
-          '';
-        if(canEdit){
-          if(!r.got)h+='<button class="b" type="button" style="margin:0 0 4px" onclick="setGot(\''+r.id+'\',true)">Payout received ✓ Move to main page</button>';
-          h+='<div class="two"><div><label>Booked through</label><select id="sr_'+r.id+'" onchange="setSource(\''+r.id+'\')"><option value="airbnb"'+(r.s==="booking"?'':' selected')+'>Airbnb</option><option value="booking"'+(r.s==="booking"?' selected':'')+'>Booking.com</option></select></div>'+
-            (r.got?'<div><label>Owner paid me?</label><select id="pd_'+r.id+'" onchange="setPaid(\''+r.id+'\')"><option value="no"'+(ok?'':' selected')+'>No</option><option value="yes"'+(ok?' selected':'')+'>Yes</option></select></div>':'')+'</div>';
-          h+=
-             (r.got?'<button class="del" type="button" onclick="setGot(\''+r.id+'\',false)">Move back to Waiting</button>':'')+'<button class="del" type="button" onclick="delBooking(this,\''+r.id+'\')">Delete this booking</button>';
+        var ok=r.paid>=r.comm-0.005,isEd=editing===r.id;
+        h+='<div class="bk'+(openIds[r.id]||isEd?' open':'')+'" id="bk_'+r.id+'"><div class="top" onclick="toggleOpen(\''+r.id+'\')"><div><div class="g">'+esc(r.g)+' <span class="src '+(r.s==="booking"?'bkg">Booking.com':'air">Airbnb')+'</span>'+(tab==="own"&&!r.got?' <span class="src wt">Waiting</span>':'')+'</div><div class="d">'+fd(r.ci)+' → '+fd(r.co)+' · '+r.n+(r.n>1?' nights':' night')+'</div></div>'+
+          '<div class="r o">'+fn(showNet?r.own:r.p)+'</div><div class="r m">'+fn(r.comm)+'</div></div><div class="more">';
+        if(isEd&&canEdit){
+          h+='<div class="edit"><h3>Edit booking</h3>'+fields("e",{g:r.g,s:r.s,got:r.got,p:r.p,c:r.c})+
+            '<button class="b" type="button" onclick="saveEdit(\''+r.id+'\')">Save changes</button><button class="b alt" type="button" onclick="cancelEdit()">Cancel</button><div class="msg"></div></div>';
+        }else{
+          h+='<div class="calc"><div class="line"><span>'+(r.s==="booking"?'Booking.com':'Airbnb')+' payout</span><span>'+fn(r.p)+'</span></div>'+
+            '<div class="line"><span>Less cleaning fee (paid to cleaner)</span><span>– '+fn(r.c)+'</span></div>'+
+            '<div class="line sb"><span>Amount for my commission</span><span>'+fn(r.base)+'</span></div>'+
+            '<div class="line"><span>My commission ('+pct+'%)</span><span class="m">'+fn(r.comm)+'</span></div>'+
+            (showNet?'<div class="line tot"><span>Owner keeps</span><span class="o">'+fn(r.own)+'</span></div>':'')+'</div>';
+          if(canEdit){
+            if(!r.got)h+='<button class="b" type="button" style="margin:10px 0 4px" onclick="setGot(\''+r.id+'\',true)">Payout received ✓ Move to main page</button>';
+            if(r.got)h+='<div style="margin-top:10px"><label>Owner paid me?</label><select id="pd_'+r.id+'" onchange="setPaid(\''+r.id+'\')"><option value="no"'+(ok?'':' selected')+'>No</option><option value="yes"'+(ok?' selected':'')+'>Yes</option></select></div>';
+            h+='<button class="del" type="button" onclick="startEdit(\''+r.id+'\')">Edit booking</button>'+
+              (r.got?'<button class="del" type="button" onclick="setGot(\''+r.id+'\',false)">Move back to Waiting</button>':'')+
+              '<button class="del" type="button" onclick="delBooking(this,\''+r.id+'\')">Delete this booking</button>';
+          }
         }
         h+='</div></div>';
       });
     });
   }
-  h+='<p class="note">Amounts in MYR. Tap a booking to see the breakdown.'+(LOCAL?' Changes you make here are saved on this device only.':'')+'</p>';
+  h+='<p class="note">Amounts in MYR. Tap a booking to see the breakdown.</p>';
   h+='<p class="note">'+esc(EMAIL)+' · <button class="del" type="button" onclick="signOut()">Sign out</button></p>';
   if(canEdit)h+='<button class="fab" type="button" onclick="toggleSheet()">+ Add booking</button>';
   $("app").innerHTML=h;
 }
-function toggleSheet(){var s=$("sheet");s.style.display=s.style.display==="none"?"block":"none";if(s.style.display==="block")window.scrollTo(0,0)}
+function toggleOpen(id){var e=$("bk_"+id);if(!e)return;e.classList.toggle("open");openIds[id]=e.classList.contains("open")}
+function toggleSheet(){sheetOpen=!sheetOpen;var s=$("sheet");s.style.display=sheetOpen?"block":"none";if(sheetOpen)window.scrollTo(0,0)}
 
 var UID="",EMAIL="";
 function clean(b){return {user_id:UID,id:b.id,g:b.g,s:b.s||"airbnb",got:b.got!==false,ci:b.ci,co:b.co,p:b.p,c:b.c,paid:b.paid||0,pd:!!b.pd}}
@@ -169,10 +231,26 @@ async function save(){
   }catch(e){msg("Could not save: "+((e&&e.message)||"please try again"))}
 }
 function addBooking(){
-  var g=v("fg"),ci=v("fci"),co=v("fco"),p=parseFloat(v("fp")),c=parseFloat(v("fc"));
-  if(!g||!ci||!co||isNaN(p)||isNaN(c)){msg("Please fill in every field.");return}
-  if(co<=ci){msg("Check-out must be after check-in.");return}
-  D.b.push({id:"b"+Date.now(),s:$("fs").value,got:$("fgot").value==="yes",g:g,ci:ci,co:co,p:p,c:c,paid:0});save();
+  var f=readForm("a");if(!f)return;
+  f.id="b"+Date.now()+Math.floor(Math.random()*1000);f.paid=0;f.pd=false;
+  D.b.push(f);
+  cal.a=newCal("","");sheetOpen=false;
+  if(f.got&&tab==="wait")tab="main";else if(!f.got&&tab==="main")tab="wait";
+  mon="all";save();
+}
+function startEdit(id){
+  var b=D.b.filter(function(x){return x.id===id})[0];if(!b)return;
+  editing=id;openIds[id]=true;cal.e=newCal(b.ci,b.co);render();
+  var e=$("bk_"+id);if(e)e.scrollIntoView({block:"start",behavior:"smooth"});
+}
+function cancelEdit(){editing=null;render()}
+function saveEdit(id){
+  var f=readForm("e");if(!f)return;
+  D.b.forEach(function(b){if(b.id===id){
+    b.g=f.g;b.s=f.s;b.ci=f.ci;b.co=f.co;b.p=f.p;b.c=f.c;
+    if(f.got!==(b.got!==false)){b.got=f.got;if(!f.got){b.pd=false;b.paid=0}}
+  }});
+  editing=null;save();
 }
 function setRate(){
   var r=parseFloat(v("frate"));
@@ -183,26 +261,26 @@ function setPaid(id){
   var x=$("pd_"+id).value==="yes";
   D.b.forEach(function(b){if(b.id===id){b.pd=x;b.paid=0}});save();
 }
-function setSource(id){var x=$("sr_"+id).value;D.b.forEach(function(b){if(b.id===id)b.s=x});save();}
-function setTab(t){tab=t;render();}
+function setTab(t){tab=t;mon="all";editing=null;render();}
 function setMon(m){mon=m;render();}
-function setGot(id,x){D.b.forEach(function(b){if(b.id===id){b.got=x;if(!x)b.pd=false}});save();}
+function setGot(id,x){D.b.forEach(function(b){if(b.id===id){b.got=x;if(!x){b.pd=false;b.paid=0}}});save();}
 async function delBooking(btn,id){
   if(btn.dataset.sure!=="1"){btn.dataset.sure="1";btn.textContent="Tap again to confirm delete";return}
   btn.disabled=true;
   try{
-    var r=await sb.from("bookings").delete().eq("id",id).select();
+    var r=await sb.from("bookings").delete().eq("id",id).eq("user_id",UID).select();
     if(r.error)throw r.error;
     if(!r.data||!r.data.length)throw new Error("nothing was deleted (permission problem)");
-    D.b=D.b.filter(function(b){return b.id!==id});render();
+    D.b=D.b.filter(function(b){return b.id!==id});delete openIds[id];render();
   }catch(e){btn.disabled=false;btn.textContent="Delete this booking";btn.dataset.sure="";toast("Could not delete: "+((e&&e.message)||"please try again"))}
 }
 
+/* ---------- auth ---------- */
 var busy=false;
 function showLogin(err,info,email){
   busy=false;
   var i='style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:17px"';
-  $("app").innerHTML='<h1>Rental Earnings</h1><p class="sub">Log in to see your bookings</p><label>Email</label><input id="le" type="email" autocomplete="username" value="'+esc(email||"")+'" '+i+'><label>Password</label><input id="lp" type="password" autocomplete="current-password" '+i+' onkeydown="if(event.key===\'Enter\')doLogin()"><p class="sub" style="margin:-6px 0 16px;font-size:13px">New here? Choose a password with at least 6 characters, then tap Create account.</p><button id="bl" class="b" type="button" onclick="doLogin()">Log in</button><button id="bs" class="b alt" type="button" style="margin-top:10px" onclick="doSignup()">Create account</button><p style="margin:14px 0 0"><a href="#" onclick="forgot();return false" style="color:var(--muted)">Forgot password?</a></p>'+(err?'<p style="color:#b91c1c">'+esc(err)+'</p>':'')+(info?'<p style="color:var(--ok);font-weight:600">'+esc(info)+'</p>':'')+'<p class="sub" style="font-size:10px;margin-top:24px">version 7</p>';
+  $("app").innerHTML='<h1>Rental Earnings</h1><p class="sub">Log in to see your bookings</p><label>Email</label><input id="le" type="email" autocomplete="username" value="'+esc(email||"")+'" '+i+'><label>Password</label><input id="lp" type="password" autocomplete="current-password" '+i+' onkeydown="if(event.key===\'Enter\')doLogin()"><p class="sub" style="margin:-6px 0 16px;font-size:13px">New here? Choose a password with at least 6 characters, then tap Create account.</p><button id="bl" class="b" type="button" onclick="doLogin()">Log in</button><button id="bs" class="b alt" type="button" style="margin-top:10px" onclick="doSignup()">Create account</button><p style="margin:14px 0 0"><a href="#" onclick="forgot();return false" style="color:var(--muted)">Forgot password?</a></p>'+(err?'<p style="color:#b91c1c">'+esc(err)+'</p>':'')+(info?'<p style="color:var(--ok);font-weight:600">'+esc(info)+'</p>':'')+'<p class="sub" style="font-size:10px;margin-top:24px">version 8</p>';
 }
 function setBusy(x){busy=x;["bl","bs"].forEach(function(k){var e=$(k);if(e)e.disabled=x})}
 async function doLogin(){
@@ -248,9 +326,9 @@ async function doReset(){
   try{history.replaceState(null,"",location.pathname)}catch(e){}
   showLogin("","Password updated successfully! Please log in with your new password.");
 }
-async function signOut(){await sb.auth.signOut();D={rate:0.15,b:[]};canEdit=false;tab="main";mon="all";showLogin()}
+async function signOut(){await sb.auth.signOut();D={rate:0.15,b:[]};canEdit=false;tab="main";mon="all";editing=null;openIds={};sheetOpen=false;showLogin()}
 async function start(session){
-  UID=session.user.id;EMAIL=session.user.email;canEdit=true;
+  UID=session.user.id;EMAIL=session.user.email;canEdit=true;cal.a=newCal("","");
   $("app").innerHTML='<p class="sub">Loading…</p>';
   var b=await sb.from("bookings").select("*"),st=await sb.from("settings").select("rate").eq("user_id",UID).maybeSingle();
   if(b.error){$("app").innerHTML='<p class="sub">Could not load: '+esc(b.error.message)+'</p><button class="b" type="button" onclick="signOut()">Sign out</button>';return}
@@ -262,6 +340,4 @@ async function start(session){
   var r=await sb.auth.getSession();r.data.session?start(r.data.session):showLogin();
 })();
 </script>
-
-
 </body></html>
